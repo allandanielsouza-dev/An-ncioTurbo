@@ -10,18 +10,30 @@ try:
 except Exception:
     CHAVE_API_GEMINI = "COLE_SUA_CHAVE_AQUI"
 
-ID_PLANILHA = "1lbK5NW7cCT1P8sKeqfAQovRbvAf2K4VHH29qN2o-iDs"
+ID_PLANILHA = "1lbK5NW7cCT1P8sKeqFAQovRbvAf2K4VHH29qN2o-iDs"
 URL_CSV_PLANILHA = "https://docs" + ".google.com" + "/spreadsheets/d/" + ID_PLANILHA + "/export?format=csv"
 LINK_ASSINATURA = "https://pay.kiwify.com.br/8fjAXiy"
 
 client = genai.Client(api_key=CHAVE_API_GEMINI)
+
+# Memória persistente no servidor para guardar IPs que já usaram o teste grátis
+@st.cache_resource
+def obter_ips_usados():
+    return set()
+
+ips_usados = obter_ips_usados()
+
+# Captura o IP do visitante
+try:
+    ip_visitante = st.context.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+except Exception:
+    ip_visitante = ""
 
 # Função que verifica se o e-mail está ativo na planilha
 def verificar_assinante(email_usuario):
     if not email_usuario:
         return False
     try:
-        # Lê o CSV detectando automaticamente vírgula ou ponto-e-vírgula e ignorando linhas quebradas
         df = pd.read_csv(URL_CSV_PLANILHA, sep=None, engine="python", on_bad_lines="skip")
         df.columns = [str(c).strip().lower() for c in df.columns]
         
@@ -31,12 +43,11 @@ def verificar_assinante(email_usuario):
         email_limpo = email_usuario.strip().lower()
         cliente = df[(df['email'] == email_limpo) & (df['status'] == 'ativo')]
         return not cliente.empty
-    except Exception as erro:
-        st.sidebar.warning(f"Detalhe: {erro}")
+    except Exception:
         return False
 
-# Controle de 1 teste grátis na URL
-ja_testou = st.query_params.get("usado") == "1"
+# Verifica se já usou pela URL OU pelo IP do visitante
+ja_testou = (st.query_params.get("usado") == "1") or (ip_visitante != "" and ip_visitante in ips_usados)
 
 # --- BARRA LATERAL (LOGIN POR E-MAIL) ---
 with st.sidebar:
@@ -101,13 +112,14 @@ if st.button("✨ Gerar Anúncio Otimizado", type="primary"):
                     contents=prompt,
                 )
                 
+                # Registra o uso na URL e na memória de IPs do servidor
                 if not acesso_vip:
                     st.query_params["usado"] = "1"
+                    if ip_visitante:
+                        ips_usados.add(ip_visitante)
                 
                 st.markdown("### 📋 Seu Anúncio Pronto:")
                 st.caption("Clique no ícone de copiar no canto superior direito da caixa abaixo:")
-                
-                # Caixa com quebra de linha automática (não corta o texto na direita)
                 st.code(response.text, language=None, wrap_lines=True)
                 
                 if not acesso_vip:
