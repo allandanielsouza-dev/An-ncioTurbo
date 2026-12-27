@@ -12,7 +12,7 @@ except Exception:
 
 ID_PLANILHA = "1lbK5NW7cCT1P8sKeqfAQovRbvAf2K4VHH29qN2o-iDs"
 URL_CSV_PLANILHA = "https://docs" + ".google.com" + "/spreadsheets/d/" + ID_PLANILHA + "/export?format=csv"
-LINK_ASSINATURA = "https://kiwify.com.br"
+LINK_ASSINATURA = "https://dashboard.kiwify.comr"
 
 client = genai.Client(api_key=CHAVE_API_GEMINI)
 
@@ -53,7 +53,7 @@ with st.sidebar:
         restante = 0 if ja_testou else 1
         st.info(f"🎁 Testes grátis restantes: {restante} de 1")
         st.markdown("---")
-        st.link_button("🚀 Assinar VIP (R$ 29,90/mês)", https://kiwify.com.br, type="primary")
+        st.link_button("🚀 Assinar VIP (R$ 29,90/mês)", LINK_ASSINATURA, type="primary")
 
 # --- TELA PRINCIPAL ---
 st.title("🚀 AnúncioTurbo IA")
