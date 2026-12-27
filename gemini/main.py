@@ -77,9 +77,23 @@ if st.button("✨ Gerar Anúncio Otimizado", type="primary"):
     else:
         with st.spinner("Gerando anúncio..."):
             prompt = f"""
-            Crie um anúncio para {plataforma} com tom {tom}.
+            Crie um anúncio profissional para {plataforma} com tom {tom}.
             Produto: {produto}. Detalhes: {detalhes}.
-            Entregue: 3 títulos otimizados (até 60 caracteres), descrição persuasiva em tópicos e 10 palavras-chave.
+            
+            REGRAS DE FORMATAÇÃO IMPORTANTES:
+            - NÃO use asteriscos (**), hashtags (###) ou traços (---) de Markdown.
+            - Use apenas texto limpo, letras maiúsculas nos títulos das seções e emojis discretos (como ✅ ou •) para organizar.
+            - Deixe pronto para copiar e colar direto no site de vendas.
+            
+            Entregue exatamente nesta ordem:
+            OPÇÕES DE TÍTULOS (até 60 caracteres):
+            (3 opções numeradas)
+
+            DESCRIÇÃO DO PRODUTO:
+            (texto persuasivo em tópicos claros)
+
+            PALAVRAS-CHAVE (TAGS):
+            (10 palavras-chave separadas por vírgula)
             """
             try:
                 response = client.models.generate_content(
@@ -91,7 +105,10 @@ if st.button("✨ Gerar Anúncio Otimizado", type="primary"):
                     st.query_params["usado"] = "1"
                 
                 st.markdown("### 📋 Seu Anúncio Pronto:")
-                st.code(response.text, language=None)
+                st.caption("Clique no ícone de copiar no canto superior direito da caixa abaixo:")
+                
+                # Caixa com quebra de linha automática (não corta o texto na direita)
+                st.code(response.text, language=None, wrap_lines=True)
                 
                 if not acesso_vip:
                     st.warning("⚠️ Você usou seu único teste gratuito. Para criar o próximo, assine o VIP no menu lateral.")
