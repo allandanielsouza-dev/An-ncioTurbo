@@ -23,6 +23,7 @@ def verificar_assinante(email_usuario):
         return False
     try:
         df = pd.read_csv(URL_CSV_PLANILHA)
+        st.sidebar.write(df)
         df.columns = [str(c).strip().lower() for c in df.columns]
         
         df['email'] = df['email'].astype(str).str.strip().str.lower()
