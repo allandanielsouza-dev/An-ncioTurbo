@@ -29,18 +29,27 @@ try:
 except Exception:
     ip_visitante = ""
 
-# Função que verifica se o e-mail está ativo na planilha
+# Verifica nos Secrets E na Planilha Google
 def verificar_assinante(email_usuario):
     if not email_usuario:
         return False
+    email_limpo = email_usuario.strip().lower()
+    
+    # 1. Checa primeiro na lista VIP dos Secrets (libera seu e-mail na hora)
+    try:
+        lista_secrets = st.secrets.get("EMAILS_VIP", "")
+        emails_secrets = [e.strip().lower() for e in lista_secrets.split(",") if e.strip()]
+        if email_limpo in emails_secrets:
+            return True
+    except Exception:
+        pass
+
+    # 2. Checa na Planilha Google (alimentada automaticamente pela Kiwify)
     try:
         df = pd.read_csv(URL_CSV_PLANILHA, sep=None, engine="python", on_bad_lines="skip")
         df.columns = [str(c).strip().lower() for c in df.columns]
-        
         df['email'] = df['email'].astype(str).str.strip().str.lower()
         df['status'] = df['status'].astype(str).str.strip().str.lower()
-        
-        email_limpo = email_usuario.strip().lower()
         cliente = df[(df['email'] == email_limpo) & (df['status'] == 'ativo')]
         return not cliente.empty
     except Exception:
