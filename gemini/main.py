@@ -24,13 +24,16 @@ def verificar_assinante(email_usuario):
         return False
     try:
         df = pd.read_csv(URL_CSV_PLANILHA)
+        df.columns = [str(c).strip().lower() for c in df.columns]
+        
         df['email'] = df['email'].astype(str).str.strip().str.lower()
         df['status'] = df['status'].astype(str).str.strip().str.lower()
         
         email_limpo = email_usuario.strip().lower()
         cliente = df[(df['email'] == email_limpo) & (df['status'] == 'ativo')]
         return not cliente.empty
-    except Exception:
+    except Exception as erro:
+        st.sidebar.warning(f"Detalhe: {erro}")
         return False
 
 # Controle de 1 teste grátis na URL
