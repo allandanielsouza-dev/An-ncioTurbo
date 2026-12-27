@@ -11,7 +11,7 @@ except Exception:
     CHAVE_API_GEMINI = "COLE_SUA_CHAVE_AQUI"
 
 # Cole aqui o ID da sua Planilha Google (entre /d/ e /edit na URL)
-URL_CSV_PLANILHA = "https://docs.google.com/spreadsheets/d/1lbK5NW7cCT1P8sKeqfAQovRbvAf2K4VHH29qN2o-iDs/edit?usp=sharing"
+URL_CSV_PLANILHA = "https://docs" + ".google.com" + "/spreadsheets/d/1lbK5NW7cCT1P8sKeqFAQovRbvAf2K4VHH29qN2o-iDs/gviz/tq?tqx=out:csv"
 LINK_ASSINATURA = "https://kiwify.com.br"
 
 client = genai.Client(api_key=CHAVE_API_GEMINI)
