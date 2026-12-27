@@ -1,6 +1,7 @@
 import streamlit as st
 from google import genai
 import pandas as pd
+from datetime import datetime, timezone, timedelta
 
 st.set_page_config(page_title="AnúncioTurbo IA", page_icon="🚀", layout="centered")
 
@@ -10,19 +11,22 @@ try:
 except Exception:
     CHAVE_API_GEMINI = ""
 
-# URL de exportação CSV da sua planilha Assinantes_Anuncioturbo
-ID_PLANILHA = "1lbK5NW7cCT1P8sKeqfAQovRbvAf2K4VHH29qN2o-iDs"
+ID_PLANILHA = "1lbK5NW7cCT1P8sKeqfAQovRbvAf2K4VHH29qN2o-iDs/"
 URL_CSV_PLANILHA = "https://docs" + ".google.com" + "/spreadsheets/d/" + ID_PLANILHA + "/export?format=csv"
 LINK_ASSINATURA = "https://pay.kiwify.com.br/8fjAXiy"
 
 client = genai.Client(api_key=CHAVE_API_GEMINI)
 
-# Trava persistente por IP no servidor
+# Pega a data de hoje no horário de Brasília (UTC-3)
+fuso_brasil = timezone(timedelta(hours=-3))
+data_hoje = datetime.now(fuso_brasil).strftime("%Y-%m-%d")
+
+# Memória persistente no servidor para guardar (IP, data) que já usaram o teste hoje
 @st.cache_resource
-def obter_ips_usados():
+def obter_usos_diarios():
     return set()
 
-ips_usados = obter_ips_usados()
+usos_diarios = obter_usos_diarios()
 
 try:
     ip_visitante = st.context.headers.get("X-Forwarded-For", "").split(",")[0].strip()
@@ -55,7 +59,8 @@ def verificar_assinante(email_usuario):
     except Exception:
         return False
 
-ja_testou = (st.query_params.get("usado") == "1") or (ip_visitante != "" and ip_visitante in ips_usados)
+# Verifica se já usou HOJE (pela URL com a data de hoje OU pelo IP na data de hoje)
+ja_testou_hoje = (st.query_params.get("usado") == data_hoje) or (ip_visitante != "" and (ip_visitante, data_hoje) in usos_diarios)
 
 # --- BARRA LATERAL ---
 with st.sidebar:
@@ -69,8 +74,8 @@ with st.sidebar:
     else:
         if email_digitado:
             st.error("❌ E-mail não encontrado ou assinatura inativa.")
-        restante = 0 if ja_testou else 1
-        st.info(f"🎁 Testes grátis restantes: {restante} de 1")
+        restante = 0 if ja_testou_hoje else 1
+        st.info(f"🎁 Anúncios grátis hoje: {restante} de 1")
         st.markdown("---")
         st.link_button("🚀 Assinar VIP (R$ 29,90/mês)", LINK_ASSINATURA, type="primary")
 
@@ -88,8 +93,8 @@ produto = st.text_input("Nome do produto:", placeholder="Ex: Fone Bluetooth TWS"
 detalhes = st.text_area("Detalhes do produto:", placeholder="Ex: Bateria 6h, à prova d'água, cabo USB-C")
 
 if st.button("✨ Gerar Anúncio Otimizado", type="primary"):
-    if not acesso_vip and ja_testou:
-        st.error("🔒 Seu teste gratuito acabou! Assine o Plano VIP para gerar anúncios ilimitados.")
+    if not acesso_vip and ja_testou_hoje:
+        st.error("🔒 Você já usou seu anúncio gratuito de hoje! Volte amanhã ou assine o Plano VIP para gerar anúncios ilimitados agora.")
         st.link_button("🔓 Liberar Acesso VIP Agora", LINK_ASSINATURA, type="primary")
     elif not produto:
         st.warning("Digite o nome do produto primeiro.")
@@ -121,15 +126,15 @@ if st.button("✨ Gerar Anúncio Otimizado", type="primary"):
                 )
                 
                 if not acesso_vip:
-                    st.query_params["usado"] = "1"
+                    st.query_params["usado"] = data_hoje
                     if ip_visitante:
-                        ips_usados.add(ip_visitante)
+                        usos_diarios.add((ip_visitante, data_hoje))
                 
                 st.markdown("### 📋 Seu Anúncio Pronto:")
                 st.caption("Clique no ícone de copiar no canto superior direito da caixa abaixo:")
                 st.code(response.text, language=None, wrap_lines=True)
                 
                 if not acesso_vip:
-                    st.warning("⚠️ Você usou seu único teste gratuito. Para criar o próximo, assine o VIP no menu lateral.")
+                    st.warning("⚠️ Você usou seu anúncio grátis de hoje. Volte amanhã para mais 1 grátis ou assine o VIP no menu lateral para uso ilimitado!")
             except Exception:
                 st.error("Nossos servidores estão com alta demanda no momento. Tente novamente em alguns instantes!")
