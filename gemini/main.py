@@ -4,61 +4,60 @@ import pandas as pd
 
 st.set_page_config(page_title="AnúncioTurbo IA", page_icon="🚀", layout="centered")
 
-# --- CONFIGURAÇÕES DO DONO DO SAAS ---
+# --- CONFIGURAÇÕES ---
 try:
     CHAVE_API_GEMINI = st.secrets["GEMINI_API_KEY"]
 except Exception:
-    CHAVE_API_GEMINI = "COLE_SUA_CHAVE_AQUI"
+    CHAVE_API_GEMINI = ""
 
-ID_PLANILHA = "1lbK5NW7cCT1P8sKeqFAQovRbvAf2K4VHH29qN2o-iDs"
+# URL de exportação CSV da sua planilha Assinantes_Anuncioturbo
+ID_PLANILHA = "1lbK5NW7cCT1P8sKeqfAQovRbvAf2K4VHH29qN2o-iDs"
 URL_CSV_PLANILHA = "https://docs" + ".google.com" + "/spreadsheets/d/" + ID_PLANILHA + "/export?format=csv"
 LINK_ASSINATURA = "https://pay.kiwify.com.br/8fjAXiy"
 
 client = genai.Client(api_key=CHAVE_API_GEMINI)
 
-# Memória persistente no servidor para guardar IPs que já usaram o teste grátis
+# Trava persistente por IP no servidor
 @st.cache_resource
 def obter_ips_usados():
     return set()
 
 ips_usados = obter_ips_usados()
 
-# Captura o IP do visitante
 try:
     ip_visitante = st.context.headers.get("X-Forwarded-For", "").split(",")[0].strip()
 except Exception:
     ip_visitante = ""
 
-# Verifica nos Secrets E na Planilha Google
+# Verifica na Planilha Google (alimentada pela Kiwify) E nos Secrets
 def verificar_assinante(email_usuario):
     if not email_usuario:
         return False
     email_limpo = email_usuario.strip().lower()
     
-    # 1. Checa primeiro na lista VIP dos Secrets (libera seu e-mail na hora)
-    try:
-        lista_secrets = st.secrets.get("EMAILS_VIP", "")
-        emails_secrets = [e.strip().lower() for e in lista_secrets.split(",") if e.strip()]
-        if email_limpo in emails_secrets:
-            return True
-    except Exception:
-        pass
-
-    # 2. Checa na Planilha Google (alimentada automaticamente pela Kiwify)
+    # 1. Checa na Planilha Google
     try:
         df = pd.read_csv(URL_CSV_PLANILHA, sep=None, engine="python", on_bad_lines="skip")
         df.columns = [str(c).strip().lower() for c in df.columns]
         df['email'] = df['email'].astype(str).str.strip().str.lower()
         df['status'] = df['status'].astype(str).str.strip().str.lower()
         cliente = df[(df['email'] == email_limpo) & (df['status'] == 'ativo')]
-        return not cliente.empty
+        if not cliente.empty:
+            return True
+    except Exception:
+        pass
+
+    # 2. Checa nos Secrets como reserva
+    try:
+        lista_secrets = st.secrets.get("EMAILS_VIP", "")
+        emails_autorizados = [e.strip().lower() for e in lista_secrets.split(",") if e.strip()]
+        return email_limpo in emails_autorizados
     except Exception:
         return False
 
-# Verifica se já usou pela URL OU pelo IP do visitante
 ja_testou = (st.query_params.get("usado") == "1") or (ip_visitante != "" and ip_visitante in ips_usados)
 
-# --- BARRA LATERAL (LOGIN POR E-MAIL) ---
+# --- BARRA LATERAL ---
 with st.sidebar:
     st.header("🔑 Área do Assinante")
     email_digitado = st.text_input("Digite seu e-mail de compra:", placeholder="seuemail@gmail.com")
@@ -121,7 +120,6 @@ if st.button("✨ Gerar Anúncio Otimizado", type="primary"):
                     contents=prompt,
                 )
                 
-                # Registra o uso na URL e na memória de IPs do servidor
                 if not acesso_vip:
                     st.query_params["usado"] = "1"
                     if ip_visitante:
