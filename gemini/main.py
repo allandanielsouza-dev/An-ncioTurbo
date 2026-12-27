@@ -1,30 +1,53 @@
 import streamlit as st
 from google import genai
+import pandas as pd
 
 st.set_page_config(page_title="AnúncioTurbo IA", page_icon="🚀", layout="centered")
 
-# --- CONFIGURAÇÕES ---
+# --- CONFIGURAÇÕES DO DONO DO SAAS ---
 try:
     CHAVE_API_GEMINI = st.secrets["GEMINI_API_KEY"]
 except Exception:
     CHAVE_API_GEMINI = "COLE_SUA_CHAVE_AQUI"
-SENHAS_VALIDAS = ["VIP2026", "TURBO99"]
+
+# Cole aqui o ID da sua Planilha Google (entre /d/ e /edit na URL)
+ID_PLANILHA = "COLE_O_ID_DA_PLANILHA_AQUI"
+URL_CSV_PLANILHA = f"https://google.com{ID_PLANILHA}/export?format=csv"
+
 LINK_ASSINATURA = "https://kiwify.com.br"
 
 client = genai.Client(api_key=CHAVE_API_GEMINI)
 
-# Verifica se o usuário já usou o teste grátis (salvo na URL para não zerar no F5)
+# Função que verifica se o e-mail está ativo na planilha
+def verificar_assinante(email_usuario):
+    if not email_usuario:
+        return False
+    try:
+        df = pd.read_csv(URL_CSV_PLANILHA)
+        df['email'] = df['email'].astype(str).str.strip().str.lower()
+        df['status'] = df['status'].astype(str).str.strip().str.lower()
+        
+        email_limpo = email_usuario.strip().lower()
+        cliente = df[(df['email'] == email_limpo) & (df['status'] == 'ativo')]
+        return not cliente.empty
+    except Exception:
+        return False
+
+# Controle de 1 teste grátis na URL
 ja_testou = st.query_params.get("usado") == "1"
 
-# --- BARRA LATERAL ---
+# --- BARRA LATERAL (LOGIN POR E-MAIL) ---
 with st.sidebar:
     st.header("🔑 Área do Assinante")
-    senha_digitada = st.text_input("Chave de acesso VIP:", type="password")
-    acesso_vip = senha_digitada in SENHAS_VALIDAS
-
+    email_digitado = st.text_input("Digite seu e-mail de compra:", placeholder="seuemail@gmail.com")
+    
+    acesso_vip = verificar_assinante(email_digitado)
+    
     if acesso_vip:
-        st.success("✅ Plano VIP Ativo (Ilimitado)")
+        st.success("✅ Assinatura Ativa! Uso Ilimitado.")
     else:
+        if email_digitado:
+            st.error("❌ E-mail não encontrado ou assinatura inativa.")
         restante = 0 if ja_testou else 1
         st.info(f"🎁 Testes grátis restantes: {restante} de 1")
         st.markdown("---")
@@ -61,16 +84,14 @@ if st.button("✨ Gerar Anúncio Otimizado", type="primary"):
                     model="gemini-3.5-flash-lite",
                     contents=prompt,
                 )
-
-                # Marca na URL que o teste grátis foi gasto
+                
                 if not acesso_vip:
                     st.query_params["usado"] = "1"
-
+                
                 st.markdown("### 📋 Seu Anúncio Pronto:")
                 st.code(response.text, language=None)
-
+                
                 if not acesso_vip:
-                    st.warning(
-                        "⚠️ Você usou seu único teste gratuito. Para criar o próximo, ative sua chave VIP no menu lateral.")
+                    st.warning("⚠️ Você usou seu único teste gratuito. Para criar o próximo, assine o VIP no menu lateral.")
             except Exception:
                 st.error("Nossos servidores estão com alta demanda no momento. Tente novamente em alguns instantes!")
