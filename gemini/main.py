@@ -53,7 +53,7 @@ with st.sidebar:
         restante = 0 if ja_testou else 1
         st.info(f"🎁 Testes grátis restantes: {restante} de 1")
         st.markdown("---")
-        st.link_button("🚀 Assinar VIP (R$ 29,90/mês)", LINK_ASSINATURA, type="primary")
+        st.link_button("🚀 Assinar VIP (R$ 29,90/mês)", https://kiwify.com.br, type="primary")
 
 # --- TELA PRINCIPAL ---
 st.title("🚀 AnúncioTurbo IA")
