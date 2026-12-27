@@ -11,9 +11,8 @@ except Exception:
     CHAVE_API_GEMINI = "COLE_SUA_CHAVE_AQUI"
 
 # Cole aqui o ID da sua Planilha Google (entre /d/ e /edit na URL)
-ID_PLANILHA = "1lbK5NW7cCT1P8sKeqfAQovRbvAf2K4VHH29qN2o-iDs"
-BASE_GOOGLE = "https://google.com"
-URL_CSV_PLANILHA = f"{BASE_GOOGLE}{ID_PLANILHA}/export?format=csv"
+ID_PLANILHA = "1lbK5NW7cCT1P8sKeqFAQovRbvAf2K4VHH29qN2o-iDs"
+URL_CSV_PLANILHA = "https://docs" + ".google.com" + "/spreadsheets/d/" + ID_PLANILHA + "/export?format=csv"
 
 LINK_ASSINATURA = "https://kiwify.com.br"
 
