@@ -10,8 +10,8 @@ try:
 except Exception:
     CHAVE_API_GEMINI = "COLE_SUA_CHAVE_AQUI"
 
-# Cole aqui o ID da sua Planilha Google (entre /d/ e /edit na URL)
-URL_CSV_PLANILHA = "https://docs" + ".google.com" + "/spreadsheets/d/1lbK5NW7cCT1P8sKeqFAQovRbvAf2K4VHH29qN2o-iDs/gviz/tq?tqx=out:csv"
+ID_PLANILHA = "1lbK5NW7cCT1P8sKeqFAQovRbvAf2K4VHH29qN2o-iDs"
+URL_CSV_PLANILHA = "https://docs" + ".google.com" + "/spreadsheets/d/" + ID_PLANILHA + "/export?format=csv"
 LINK_ASSINATURA = "https://kiwify.com.br"
 
 client = genai.Client(api_key=CHAVE_API_GEMINI)
@@ -21,8 +21,8 @@ def verificar_assinante(email_usuario):
     if not email_usuario:
         return False
     try:
-        df = pd.read_csv(URL_CSV_PLANILHA)
-        st.sidebar.write(df)
+        # Lê o CSV detectando automaticamente vírgula ou ponto-e-vírgula e ignorando linhas quebradas
+        df = pd.read_csv(URL_CSV_PLANILHA, sep=None, engine="python", on_bad_lines="skip")
         df.columns = [str(c).strip().lower() for c in df.columns]
         
         df['email'] = df['email'].astype(str).str.strip().str.lower()
