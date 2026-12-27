@@ -12,7 +12,7 @@ except Exception:
 
 ID_PLANILHA = "1lbK5NW7cCT1P8sKeqfAQovRbvAf2K4VHH29qN2o-iDs"
 URL_CSV_PLANILHA = "https://docs" + ".google.com" + "/spreadsheets/d/" + ID_PLANILHA + "/export?format=csv"
-LINK_ASSINATURA = "https://kiwify.app/gRYp0Cv"
+LINK_ASSINATURA = "https://pay.kiwify.com.br/8fjAXiy"
 
 client = genai.Client(api_key=CHAVE_API_GEMINI)
 
