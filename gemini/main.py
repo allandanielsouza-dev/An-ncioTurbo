@@ -12,7 +12,8 @@ except Exception:
 
 # Cole aqui o ID da sua Planilha Google (entre /d/ e /edit na URL)
 ID_PLANILHA = "1lbK5NW7cCT1P8sKeqfAQovRbvAf2K4VHH29qN2o-iDs"
-URL_CSV_PLANILHA = f"https://google.com{ID_PLANILHA}/export?format=csv"
+BASE_GOOGLE = "https://google.com"
+URL_CSV_PLANILHA = f"{BASE_GOOGLE}{ID_PLANILHA}/export?format=csv"
 
 LINK_ASSINATURA = "https://kiwify.com.br"
 
