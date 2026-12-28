@@ -206,7 +206,7 @@ with aba3:
                 st.warning("Descreva o produto ou envie uma foto de referência.")
             else:
                 with st.spinner("Gerando foto profissional com IA..."):
-                    try:
+                     try:
                         prompt_visual = f"""
                         Crie uma fotografia comercial de produto de altíssima qualidade para e-commerce.
                         Produto: {desc_img}. Estilo de cenário: {estilo_img}.
@@ -217,7 +217,7 @@ with aba3:
                             conteudos.append(Image.open(foto_ref))
 
                         resp_img = client.models.generate_content(
-                            model="gemini-3.1-flash-image-preview",
+                            model="gemini-2.5-flash-image",
                             contents=conteudos,
                         )
                         
@@ -239,9 +239,9 @@ with aba3:
                                 type="primary"
                             )
                         else:
-                            st.warning("Não foi possível gerar a imagem com essa descrição. Tente descrever com mais detalhes.")
-                    except Exception:
-                        st.error("Alta demanda no gerador de imagens no momento. Tente novamente em alguns segundos!")
+                            st.warning("Não foi possível gerar a imagem com essa descrição. Tente descrever o produto com mais detalhes.")
+                    except Exception as erro:
+                        st.error(f"Detalhe técnico: {erro}")
 
 # --- ABA 4: OTIMIZADOR DE FOTOS PARA LOJA ---
 with aba4:
