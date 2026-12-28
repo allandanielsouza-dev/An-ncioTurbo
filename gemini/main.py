@@ -187,58 +187,97 @@ with aba2:
         else:
             st.success("✅ Excelente! Precificação saudável com boa margem de lucro.")
             
-# --- ABA 3: CRIADOR DE IMAGEM DE ANÚNCIO IA ---
+# --- ABA 3: CRIADOR DE BANNER DE OFERTA (100% GRATUITO E ILIMITADO) ---
 with aba3:
-    st.markdown("### 🎨 Gerador de Fotos Publicitárias com IA")
+    st.markdown("### 🎨 Criador de Foto com Selo de Oferta (Alta Conversão)")
     if not acesso_vip:
-        st.info("🔒 Ferramenta exclusiva para assinantes VIP. Crie fotos profissionais de estúdio ou transforme fotos do celular.")
-        st.link_button("🔓 Desbloquear Criador de Imagens VIP", LINK_ASSINATURA, type="primary")
+        st.info("🔒 Ferramenta exclusiva para assinantes VIP. Adicione molduras de destaque e selos promocionais nas fotos dos seus produtos para multiplicar os cliques.")
+        st.link_button("🔓 Desbloquear Criador de Banners VIP", LINK_ASSINATURA, type="primary")
     else:
-        estilo_img = st.selectbox("Estilo da foto do anúncio:", [
-            "Fundo Branco Puro (Padrão Mercado Livre / Catálogo)",
-            "Cenário Moderno / Uso no Dia a Dia (Estilo Shopee)",
-            "Estúdio Premium com Iluminação Dramática (Eletrônicos/Luxo)"
-        ])
-        desc_img = st.text_input("Descreva o produto detalhadamente:", placeholder="Ex: Fone Bluetooth preto fosco dentro do estojo aberto com LED azul")
-        foto_ref = st.file_uploader("Opcional: envie uma foto do celular para a IA melhorar o cenário", type=["png", "jpg", "jpeg", "webp"])
+        from PIL import ImageDraw, ImageFont
 
-        if st.button("🎨 Gerar Imagem do Anúncio", type="primary"):
-            if not desc_img and not foto_ref:
-                st.warning("Descreva o produto ou envie uma foto de referência.")
+        foto_banner = st.file_uploader("Envie a foto do seu produto:", type=["png", "jpg", "jpeg", "webp"], key="banner_foto")
+        
+        c_b1, c_b2 = st.columns(2)
+        with c_b1:
+            faixa_topo = st.selectbox("Faixa superior de destaque:", [
+                "OFERTA RELÂMPAGO ⚡",
+                "ENVIO IMEDIATO 🚚",
+                "MAIS VENDIDO 🏆",
+                "QUEIMA DE ESTOQUE 🔥",
+                "QUALIDADE PREMIUM ⭐"
+            ])
+            cor_tema = st.selectbox("Cor da moldura:", [
+                "Laranja Shopee (#EE4D2D)",
+                "Amarelo Mercado Livre (#FFE600)",
+                "Vermelho Urgência (#DC2626)",
+                "Azul Confiança (#2563EB)"
+            ])
+        with c_b2:
+            selo_canto = st.text_input("Texto do selo de oferta (canto):", value="50% OFF", max_chars=14)
+            rodape_texto = st.text_input("Texto inferior (opcional):", value="GARANTIA E NOTA FISCAL", max_chars=28)
+
+        if foto_banner is not None:
+            # Define as cores
+            if "Laranja" in cor_tema:
+                cor_fundo = (238, 77, 45)
+                cor_texto_faixa = (255, 255, 255)
+            elif "Amarelo" in cor_tema:
+                cor_fundo = (255, 230, 0)
+                cor_texto_faixa = (20, 20, 20)
+            elif "Vermelho" in cor_tema:
+                cor_fundo = (220, 38, 38)
+                cor_texto_faixa = (255, 255, 255)
             else:
-                with st.spinner("Gerando foto profissional com IA..."):
-                    try:
-                        prompt_visual = f"Crie uma fotografia comercial de produto de altíssima qualidade para e-commerce. Produto: {desc_img}. Estilo de cenário: {estilo_img}. Iluminação profissional de estúdio, foco nítido no produto centralizado, sem textos, sem marcas d'água, enquadramento quadrado 1:1."
-                        conteudos = [prompt_visual]
-                        if foto_ref is not None:
-                            conteudos.append(Image.open(foto_ref))
+                cor_fundo = (37, 99, 235)
+                cor_texto_faixa = (255, 255, 255)
 
-                        resp_img = client.models.generate_content(
-                            model="gemini-2.5-flash-image",
-                            contents=conteudos
-                        )
+            # Cria base quadrada 1000x1000 com borda temática
+            canvas = Image.new("RGB", (1000, 1000), cor_fundo)
+            miolo = Image.new("RGB", (940, 820), (255, 255, 255))
+            
+            prod_img = Image.open(foto_banner).convert("RGB")
+            prod_img.thumbnail((880, 760), Image.Resampling.LANCZOS)
+            px = (940 - prod_img.width) // 2
+            py = (820 - prod_img.height) // 2
+            miolo.paste(prod_img, (px, py))
+            
+            canvas.paste(miolo, (30, 100))
+            draw = ImageDraw.Draw(canvas)
 
-                        imagem_gerada = None
-                        for part in resp_img.candidates[0].content.parts:
-                            if part.inline_data is not None:
-                                imagem_gerada = Image.open(BytesIO(part.inline_data.data))
-                                break
+            # Carrega fonte padrão ampliada
+            try:
+                fonte_grande = ImageFont.load_default(size=46)
+                fonte_selo = ImageFont.load_default(size=38)
+                fonte_rodape = ImageFont.load_default(size=34)
+            except Exception:
+                fonte_grande = ImageFont.load_default()
+                fonte_selo = ImageFont.load_default()
+                fonte_rodape = ImageFont.load_default()
 
-                        if imagem_gerada:
-                            st.image(imagem_gerada, caption="Imagem gerada pronta para seu anúncio", use_container_width=True)
-                            buf = BytesIO()
-                            imagem_gerada.save(buf, format="PNG")
-                            st.download_button(
-                                label="⬇️ Baixar Imagem em Alta Qualidade (PNG)",
-                                data=buf.getvalue(),
-                                file_name="foto_anuncio_ia.png",
-                                mime="image/png",
-                                type="primary"
-                            )
-                        else:
-                            st.warning("Não foi possível gerar a imagem com essa descrição. Tente descrever com mais detalhes.")
-                    except Exception as erro:
-                        st.error(f"Detalhe técnico: {erro}")
+            # Texto da faixa superior
+            draw.text((500, 50), faixa_topo.upper(), fill=cor_texto_faixa, font=fonte_grande, anchor="mm")
+
+            # Texto do rodapé
+            if rodape_texto.strip():
+                draw.text((500, 960), rodape_texto.upper(), fill=cor_texto_faixa, font=fonte_rodape, anchor="mm")
+
+            # Selo circular/retangular no canto superior direito
+            if selo_canto.strip():
+                draw.rounded_rectangle([680, 125, 950, 215], radius=20, fill=(220, 38, 38), outline=(255, 255, 255), width=4)
+                draw.text((815, 170), selo_canto.upper(), fill=(255, 255, 255), font=fonte_selo, anchor="mm")
+
+            st.image(canvas, caption="Banner promocional pronto (1000x1000px)", use_container_width=True)
+            
+            buf_ban = BytesIO()
+            canvas.save(buf_ban, format="JPEG", quality=92)
+            st.download_button(
+                label="⬇️ Baixar Banner de Oferta Pronto (JPG)",
+                data=buf_ban.getvalue(),
+                file_name="banner_oferta_vip.jpg",
+                mime="image/jpeg",
+                type="primary"
+            )
 
 # --- ABA 4: OTIMIZADOR DE FOTOS PARA LOJA ---
 with aba4:
