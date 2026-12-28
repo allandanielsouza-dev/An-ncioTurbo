@@ -241,7 +241,7 @@ with aba3:
                         else:
                             st.warning("Não foi possível gerar a imagem com essa descrição. Tente descrever o produto com mais detalhes.")
                         except Exception as erro:
-                        st.error(f"Detalhe técnico: {erro}")
+                            st.error(f"Detalhe técnico: {erro}")
 
 # --- ABA 4: OTIMIZADOR DE FOTOS PARA LOJA ---
 with aba4:
