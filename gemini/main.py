@@ -186,6 +186,7 @@ with aba2:
             st.warning("🟡 Margem apertada (abaixo de 15%). Cuidado com devoluções ou Ads.")
         else:
             st.success("✅ Excelente! Precificação saudável com boa margem de lucro.")
+            
 # --- ABA 3: CRIADOR DE IMAGEM DE ANÚNCIO IA ---
 with aba3:
     st.markdown("### 🎨 Gerador de Fotos Publicitárias com IA")
@@ -206,21 +207,17 @@ with aba3:
                 st.warning("Descreva o produto ou envie uma foto de referência.")
             else:
                 with st.spinner("Gerando foto profissional com IA..."):
-                     try:
-                        prompt_visual = f"""
-                        Crie uma fotografia comercial de produto de altíssima qualidade para e-commerce.
-                        Produto: {desc_img}. Estilo de cenário: {estilo_img}.
-                        Regras: Iluminação profissional de estúdio, foco nítido no produto centralizado, sem textos, sem marcas d'água, enquadramento quadrado 1:1.
-                        """
+                    try:
+                        prompt_visual = f"Crie uma fotografia comercial de produto de altíssima qualidade para e-commerce. Produto: {desc_img}. Estilo de cenário: {estilo_img}. Iluminação profissional de estúdio, foco nítido no produto centralizado, sem textos, sem marcas d'água, enquadramento quadrado 1:1."
                         conteudos = [prompt_visual]
                         if foto_ref is not None:
                             conteudos.append(Image.open(foto_ref))
 
                         resp_img = client.models.generate_content(
                             model="gemini-2.5-flash-image",
-                            contents=conteudos,
+                            contents=conteudos
                         )
-                        
+
                         imagem_gerada = None
                         for part in resp_img.candidates[0].content.parts:
                             if part.inline_data is not None:
@@ -239,9 +236,9 @@ with aba3:
                                 type="primary"
                             )
                         else:
-                            st.warning("Não foi possível gerar a imagem com essa descrição. Tente descrever o produto com mais detalhes.")
-                        except Exception as erro:
-                            st.error(f"Detalhe técnico: {erro}")
+                            st.warning("Não foi possível gerar a imagem com essa descrição. Tente descrever com mais detalhes.")
+                    except Exception as erro:
+                        st.error(f"Detalhe técnico: {erro}")
 
 # --- ABA 4: OTIMIZADOR DE FOTOS PARA LOJA ---
 with aba4:
