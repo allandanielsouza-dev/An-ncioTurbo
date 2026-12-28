@@ -217,7 +217,7 @@ with aba3:
                             conteudos.append(Image.open(foto_ref))
 
                         resp_img = client.models.generate_content(
-                            model="gemini-3.1-flash-lite-image",
+                            model="gemini-3.1-flash-image-preview",
                             contents=conteudos,
                         )
                         
